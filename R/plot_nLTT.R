@@ -44,6 +44,7 @@ nltt_plot <- function(phy, xlab = "Normalized Time",
     )
   }
 
+  phy <- resolve_polytomies(phy)
   #we use the ltt.plot.coords function from the package ape
   xy <- ape::ltt.plot.coords(phy, backward = TRUE, tol = 1e-6)
   xy[, 2] <- xy[, 2] / max(xy[, 2]) #normalize number lineages
@@ -88,6 +89,7 @@ nltt_lines <- function(phy, ...) {
       "but was of type '", class(phy), "' instead"
     )
   }
+  phy <- resolve_polytomies(phy)
   xy <- ape::ltt.plot.coords(phy, backward = TRUE, tol = 1e-6)
   xy[, 2] <- xy[, 2] / max(xy[, 2]) #normalize number lineages
 
