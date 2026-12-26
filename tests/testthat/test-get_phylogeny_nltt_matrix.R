@@ -84,3 +84,15 @@ test_that("get_phylogeny_nltt_matrix: stop on incorrect input", {
   # must supply a phylogeny
   expect_error(get_phylogeny_nltt_matrix(c(1, 2, 3)))
 })
+
+test_that("get_phylogeny_nltt_matrix handles basal polytomy", {
+  phylogeny <- ape::read.tree(text = "((d:0.0000001,c:0.0000001):1,b:1,a:1);")
+  result <- nLTT::get_phylogeny_nltt_matrix(phylogeny)
+  expected <- matrix(
+    c(c(0.0, 0.0, 1.0, 1.0), c(0.25, 0.5, 0.75, 1.0)),
+    ncol = 2,
+    nrow = 4
+  )
+  colnames(expected) <- c("time", "N")
+  expect_equal(result, expected, tolerance = 1e-6)
+})

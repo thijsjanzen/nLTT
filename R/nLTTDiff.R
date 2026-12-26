@@ -171,6 +171,18 @@ nltt_diff_exact_norm_brts <- function(
   diff
 }
 
+#' Resolve polytomies in a phylogeny into binary splits with zero-length edges
+#' @param phylogeny (phylo) A phylogenetic tree
+#' @return (phylo) A binary rooted phylogenetic tree when resolvable by
+#'   \code{\link[ape]{multi2di}}
+#' @noRd
+resolve_polytomies <- function(phylogeny) {
+  if (!ape::is.binary(phylogeny) || !ape::is.rooted(phylogeny)) {
+    phylogeny <- ape::multi2di(phylogeny, random = FALSE)
+  }
+  phylogeny
+}
+
 #' Calculates the exact difference between the lineage through time curves of
 #' tree1 & tree2 (normalized in time and for the number of lineages)
 #' @author Thijs Janzen
@@ -189,8 +201,14 @@ nltt_diff <- function(
  tree1, tree2, distance_method = "abs", ignore_stem = TRUE,
  log_transform = FALSE) {
 
+  tree1 <- resolve_polytomies(tree1)
+  tree2 <- resolve_polytomies(tree2)
+
   if (!ape::is.binary(tree1) || !ape::is.binary(tree2)) {
     stop("phylogenies must both be binary")
+  }
+  if (!ape::is.rooted(tree1) || !ape::is.rooted(tree2)) {
+    stop("phylogenies must both be rooted")
   }
 
   if (any(ape::branching.times(tree1) < 0.0)) {
